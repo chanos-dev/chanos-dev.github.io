@@ -1,27 +1,19 @@
-# Bundler cache
-.bundle
-vendor
-Gemfile.lock
+# 패키지
+node_modules/
 
-# Jekyll cache
-.jekyll-cache
-.jekyll-metadata
-_site
+# 빌드 결과와 Astro 캐시
+dist/
+.astro/
 
-# RubyGems
-*.gem
+# 로그와 환경 변수
+npm-debug.log*
+.env
+.env.*
 
-# NPM dependencies
-node_modules
-package-lock.json
-
-# IDE configurations
-.idea
+# 편집기와 OS
+.idea/
 .vscode/*
 !.vscode/settings.json
 !.vscode/extensions.json
 !.vscode/tasks.json
-
-# Misc
-_sass/vendors
-assets/js/dist
+.DS_Store

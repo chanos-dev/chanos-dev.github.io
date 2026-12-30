@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostRows from '../../components/PostRows.astro';
+import { getCategories, getPosts } from '../../lib/posts';
+const categories = getCategories(await getPosts());
+---
+<Base title="Categories" description="chanos 기술 블로그의 글을 카테고리별로 모았습니다.">
+  <div class="page">
+    <h1>Categories</h1>
+    {categories.map(({ name, slug, posts }) => (
+      <section class="group">
+        <h2><a href={`/categories/${slug}/`}>{name}</a> <span class="count">{posts.length}</span></h2>
+        <PostRows posts={posts.slice(0, 5)} />
+        {posts.length > 5 && <a class="more" href={`/categories/${slug}/`} aria-label={`${name} 글 ${posts.length}개 모두 보기`}>{posts.length - 5}개 더 보기</a>}
+      </section>
+    ))}
+  </div>
+</Base>

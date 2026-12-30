@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import PostRows from '../components/PostRows.astro';
+import { getPosts } from '../lib/posts';
+const posts = await getPosts();
+const years = [...new Set(posts.map((post) => post.data.date.getUTCFullYear()))];
+---
+<Base title="Archives" description="chanos 기술 블로그의 모든 글을 연도별로 모았습니다.">
+  <div class="page">
+    <h1>Archives</h1>
+    <p class="lead">지금까지 쓴 글 {posts.length}개</p>
+    {years.map((year) => {
+      const items = posts.filter((post) => post.data.date.getUTCFullYear() === year);
+      return (
+        <section class="group">
+          <h2>{year} <span class="count">{items.length}</span></h2>
+          <PostRows posts={items} short />
+        </section>
+      );
+    })}
+  </div>
+</Base>

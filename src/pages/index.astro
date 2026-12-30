@@ -1,0 +1,21 @@
+---
+import { Image } from 'astro:assets';
+import avatar from '../assets/avatar.png';
+import { Content, frontmatter } from '../content/home.md';
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { getPosts, PAGE_SIZE } from '../lib/posts';
+
+// 인사말은 src/content/home.md에서 고친다.
+const posts = await getPosts();
+---
+<Base description={frontmatter.description}>
+  <section class="intro">
+    <Image src={avatar} alt="chanos" width={168} height={168} loading="eager" />
+    <div>
+      <h1>{frontmatter.title}</h1>
+      <Content />
+    </div>
+  </section>
+  <PostList posts={posts.slice(0, PAGE_SIZE)} page={1} last={Math.ceil(posts.length / PAGE_SIZE)} />
+</Base>

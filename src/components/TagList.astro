@@ -1,0 +1,19 @@
+---
+import type { Group } from '../lib/posts';
+interface Props { tags: Group[]; current?: string }
+const { tags, current } = Astro.props;
+// 태그 목록 페이지는 모두 펼치고, 태그별 페이지는 아래 글이 밀려나지 않게 1개짜리를 접어 둔다.
+const main = tags.filter((tag) => !current || tag.posts.length > 1 || tag.slug === current);
+const rare = tags.filter((tag) => !main.includes(tag));
+---
+<ul class="tags">
+  {main.map((tag) => <li><a href={`/tags/${tag.slug}/`} aria-current={tag.slug === current ? 'page' : undefined}>{tag.name} <span>{tag.posts.length}</span></a></li>)}
+</ul>
+{rare.length > 0 && (
+  <details class="rare">
+    <summary>글이 1개인 태그 {rare.length}개 더 보기</summary>
+    <ul class="tags">
+      {rare.map((tag) => <li><a href={`/tags/${tag.slug}/`}>{tag.name} <span>{tag.posts.length}</span></a></li>)}
+    </ul>
+  </details>
+)}

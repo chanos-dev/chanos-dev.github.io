@@ -2,25 +2,20 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Run Jekyll Server",
-      "type": "shell",
-      "command": "./tools/run.sh",
-      "group": {
-        "kind": "build",
-        "isDefault": true
-      },
+      "label": "Run Dev Server",
+      "type": "npm",
+      "script": "dev",
+      "group": { "kind": "build", "isDefault": true },
       "problemMatcher": [],
-      "detail": "Runs the Jekyll server with live reload."
+      "detail": "글을 고치면 바로 반영되는 개발 서버"
     },
     {
-      "label": "Build Jekyll Site",
-      "type": "shell",
-      "command": "./tools/test.sh",
-      "group": {
-        "kind": "build"
-      },
+      "label": "Build Site",
+      "type": "npm",
+      "script": "build",
+      "group": "build",
       "problemMatcher": [],
-      "detail": "Build the Jekyll site for production."
+      "detail": "배포용 빌드 (검색 포함)"
     }
   ]
 }

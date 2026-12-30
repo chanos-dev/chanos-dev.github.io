@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="검색" noindex>
+  <div class="page">
+    <h1><label for="q">검색</label></h1>
+    <input class="search-input" id="q" type="search" placeholder="제목, 내용, 태그로 찾기" autocomplete="off" autofocus />
+    <p class="search-status" id="status" aria-live="polite">찾고 싶은 단어를 입력하세요.</p>
+    <div id="results"></div>
+    <noscript><p>검색하려면 자바스크립트가 필요합니다. <a href="/archives/">전체 글 목록</a>에서 찾아보세요.</p></noscript>
+  </div>
+</Base>
+<script>
+  interface Hit { url: string; excerpt: string; content: string; meta: Record<string, string> }
+  interface Pagefind {
+    options(o: object): Promise<void>;
+    debouncedSearch(q: string, o?: object, ms?: number): Promise<{ results: { data(): Promise<Hit> }[] } | null>;
+  }
+  const input = document.querySelector<HTMLInputElement>('#q')!;
+  const status = document.querySelector<HTMLElement>('#status')!;
+  const list = document.querySelector<HTMLElement>('#results')!;
+  let loading: Promise<Pagefind> | undefined;
+  const load = () => (loading ??= (async () => {
+    // 빌드가 끝난 뒤 생기는 파일이라 번들러가 건드리지 않게 변수로 부른다.
+    const path = '/pagefind/pagefind.js';
+    const pagefind: Pagefind = await import(/* @vite-ignore */ path);
+    await pagefind.options({ excerptLength: 24 });
+    return pagefind;
+  })());
+
+  function card(hit: Hit) {
+    const article = document.createElement('article');
+    article.className = 'card';
+    const link = Object.assign(document.createElement('a'), { href: hit.url, textContent: hit.meta.title });
+    const heading = document.createElement('h2');
+    heading.append(link);
+    const text = document.createElement('p');
+    text.className = 'summary';
+    text.innerHTML = hit.excerpt; // Pagefind가 이스케이프하고 <mark>만 넣은 값
+    const meta = Object.assign(document.createElement('p'), { textContent: `${hit.meta.date} · ${hit.meta.category}` });
+    article.append(heading, text, meta);
+    return article;
+  }
+
+  // Pagefind는 맞는 단어가 없으면 검색어를 한 글자까지 줄여 찾는다. 앞부분도 맞지 않는 결과는 버린다.
+  function relevant(hit: Hit, q: string) {
+    const text = `${hit.meta.title} ${hit.content}`.toLowerCase();
+    return q.toLowerCase().split(/\s+/).some((word) => text.includes(word.slice(0, Math.max(2, Math.ceil(word.length / 2)))));
+  }
+
+  async function search() {
+    const q = input.value.trim();
+    history.replaceState(null, '', q ? `?q=${encodeURIComponent(q)}` : location.pathname);
+    if (!q) {
+      list.replaceChildren();
+      status.textContent = '찾고 싶은 단어를 입력하세요.';
+      return;
+    }
+    try {
+      const found = await (await load()).debouncedSearch(q, {}, 150);
+      if (!found) return;
+      const hits = (await Promise.all(found.results.map((r) => r.data()))).filter((hit) => relevant(hit, q));
+      if (q !== input.value.trim()) return;
+      list.replaceChildren(...hits.map(card));
+      status.textContent = hits.length ? `글 ${hits.length}개를 찾았습니다.` : '맞는 글이 없습니다. 다른 단어로 찾아보세요.';
+    } catch {
+      loading = undefined;
+      status.textContent = '검색을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.';
+    }
+  }
+  input.addEventListener('input', search);
+  input.value = new URLSearchParams(location.search).get('q') ?? '';
+  if (input.value) search();
+</script>

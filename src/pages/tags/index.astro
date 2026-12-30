@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import TagList from '../../components/TagList.astro';
+import { getPosts, getTags } from '../../lib/posts';
+const tags = getTags(await getPosts());
+---
+<Base title="Tags" description="chanos 기술 블로그의 글을 태그별로 모았습니다.">
+  <div class="page">
+    <h1>Tags</h1>
+    <TagList tags={tags} />
+  </div>
+</Base>

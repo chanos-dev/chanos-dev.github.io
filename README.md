@@ -1,43 +1,44 @@
-# Chirpy Starter
+# chanos 기술 블로그
 
-[![Gem Version](https://img.shields.io/gem/v/jekyll-theme-chirpy)][gem]&nbsp;
-[![GitHub license](https://img.shields.io/github/license/cotes2020/chirpy-starter.svg?color=blue)][mit]
+https://chanos-dev.github.io — [Astro](https://astro.build)로 만든 블로그입니다.
 
-When installing the [**Chirpy**][chirpy] theme through [RubyGems.org][gem], Jekyll can only read files in the folders
-`_data`, `_layouts`, `_includes`, `_sass` and `assets`, as well as a small part of options of the `_config.yml` file
-from the theme's gem. If you have ever installed this theme gem, you can use the command
-`bundle info --path jekyll-theme-chirpy` to locate these files.
+## 실행
 
-The Jekyll team claims that this is to leave the ball in the user’s court, but this also results in users not being
-able to enjoy the out-of-the-box experience when using feature-rich themes.
-
-To fully use all the features of **Chirpy**, you need to copy the other critical files from the theme's gem to your
-Jekyll site. The following is a list of targets:
+Node.js 22.23.4 이상이 필요합니다.
 
 ```shell
-.
-├── _config.yml
-├── _plugins
-├── _tabs
-└── index.html
+npm install       # 처음 한 번
+npm run dev       # 글을 쓰면서 보기 (검색은 동작하지 않음)
+npm run build     # 배포용 빌드 (검색 포함)
+npm run preview   # 빌드한 결과 보기
 ```
 
-To save you time, and also in case you lose some files while copying, we extract those files/configurations of the
-latest version of the **Chirpy** theme and the [CD][CD] workflow to here, so that you can start writing in minutes.
+## 고치는 곳
 
-## Usage
+| 내용 | 위치 |
+| --- | --- |
+| 글 | `src/content/posts/2026-12-30-제목.md` |
+| 첫 화면 인사말 | `src/content/home.md` |
+| About | `src/content/about.md` |
+| 프로필 사진 | `src/assets/avatar.png`, `public/avatar.png`(링크 공유용) |
+| 글 이미지, drawio 파일 | `public/assets/img/posts/` |
+| 파비콘 | `public/assets/img/favicons/` |
+| 색과 글꼴 | `src/styles/global.css` |
 
-Check out the [theme's docs](https://github.com/cotes2020/jekyll-theme-chirpy/wiki).
+글 주소는 파일 이름에서 날짜를 뺀 `/posts/제목/`입니다. 글 맨 위에는 다음을 적습니다.
 
-## Contributing
+```yaml
+---
+title: 글 제목
+description: 목록에 보이는 설명
+date: 2026-12-30
+category: C Sharp
+image: /assets/img/posts/image/csharp.png
+tags:
+  - C#
+---
+```
 
-This repository is automatically updated with new releases from the theme repository. If you encounter any issues or want to contribute to its improvement, please visit the [theme repository][chirpy] to provide feedback.
+## 배포
 
-## License
-
-This work is published under [MIT][mit] License.
-
-[gem]: https://rubygems.org/gems/jekyll-theme-chirpy
-[chirpy]: https://github.com/cotes2020/jekyll-theme-chirpy/
-[CD]: https://en.wikipedia.org/wiki/Continuous_deployment
-[mit]: https://github.com/cotes2020/chirpy-starter/blob/master/LICENSE
+`main`에 푸시하면 GitHub Actions(`.github/workflows/pages-deploy.yml`)가 빌드해서 GitHub Pages에 올립니다.

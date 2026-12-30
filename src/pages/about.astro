@@ -1,0 +1,17 @@
+---
+import { Image } from 'astro:assets';
+import avatar from '../assets/avatar.png';
+import { Content, frontmatter } from '../content/about.md';
+import Base from '../layouts/Base.astro';
+
+// 내용은 src/content/about.md에서 고친다.
+const links = Object.entries<string>(frontmatter.links ?? {});
+---
+<Base title="About" description={frontmatter.description}>
+  <div class="page about">
+    <Image src={avatar} alt="chanos의 얼굴 그림" width={320} height={320} loading="eager" />
+    <h1>{frontmatter.title}</h1>
+    <div class="prose"><Content /></div>
+    <div class="buttons">{links.map(([name, href]) => <a href={href} target="_blank" rel="noopener">{name}</a>)}</div>
+  </div>
+</Base>

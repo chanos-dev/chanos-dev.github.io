@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { getPosts, PAGE_SIZE } from '../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const last = Math.ceil(posts.length / PAGE_SIZE);
+  return Array.from({ length: last - 1 }, (_, i) => i + 2).map((page) => ({
+    params: { page: String(page) },
+    props: { page, last, posts: posts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) },
+  }));
+}
+const { page, last, posts } = Astro.props;
+---
+<Base title={`글 목록 ${page}쪽`} description={`chanos 기술 블로그의 글 목록 ${page}쪽입니다.`}>
+  <div class="page">
+    <h1>글 목록 <span class="count">{page} / {last}</span></h1>
+    <PostList posts={posts} page={page} last={last} />
+  </div>
+</Base>

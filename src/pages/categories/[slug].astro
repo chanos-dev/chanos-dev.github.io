@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostRows from '../../components/PostRows.astro';
+import { getCategories, getPosts } from '../../lib/posts';
+export async function getStaticPaths() {
+  return getCategories(await getPosts()).map((category) => ({ params: { slug: category.slug }, props: category }));
+}
+const { name, posts } = Astro.props;
+---
+<Base title={name} description={`${name} 카테고리의 글 ${posts.length}개를 모았습니다.`}>
+  <div class="page">
+    <h1>{name} <span class="count">{posts.length}</span></h1>
+    <PostRows posts={posts} />
+  </div>
+</Base>

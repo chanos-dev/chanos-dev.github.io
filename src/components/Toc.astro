@@ -1,0 +1,54 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+const { headings } = Astro.props as { headings: MarkdownHeading[] };
+// 글마다 시작하는 제목 단계가 달라서, 단계 숫자가 아니라 실제 상위 제목의 개수로 들여쓴다.
+const parents: number[] = [];
+const items = headings.map((h) => {
+  while (parents.length && parents.at(-1)! >= h.depth) parents.pop();
+  parents.push(h.depth);
+  return { ...h, level: Math.min(parents.length - 1, 2) };
+});
+---
+<aside class="toc-side" data-pagefind-ignore>
+  <nav aria-labelledby="toc-title">
+    <h2 id="toc-title">Contents</h2>
+    <ul>{items.map((h) => <li data-level={h.level}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+  </nav>
+</aside>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('.toc-side nav')!;
+  const links = [...nav.querySelectorAll('a')];
+  const idOf = (link: HTMLAnchorElement) => decodeURIComponent(link.hash.slice(1));
+  const targets = links.map((link) => document.getElementById(idOf(link))!);
+  // 글 끝의 제목은 화면 맨 위까지 올라올 수 없으므로, 목차로 이동했을 때는 직접 스크롤하기 전까지 그 제목을 유지한다.
+  let picked = targets.findIndex((el) => el.id === decodeURIComponent(location.hash.slice(1)));
+  let shown = -1;
+
+  const update = () => {
+    let now = picked;
+    if (now < 0) {
+      // 마지막 한 화면 구간에서는 기준선을 아래로 내려 끝쪽 제목도 차례로 표시되게 한다.
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const tail = Math.min(max, innerHeight);
+      const t = tail > 0 ? Math.max(0, 1 - (max - scrollY) / tail) : 0;
+      const line = 100 + t * (innerHeight - 100);
+      now = Math.max(0, targets.findLastIndex((el) => el.getBoundingClientRect().top <= line));
+    }
+    if (now === shown) return;
+    links[shown]?.removeAttribute('aria-current');
+    links[now].setAttribute('aria-current', 'true');
+    shown = now;
+    const link = links[now];
+    if (link.offsetTop < nav.scrollTop || link.offsetTop + link.offsetHeight > nav.scrollTop + nav.clientHeight) {
+      nav.scrollTop = link.offsetTop - nav.clientHeight / 2;
+    }
+  };
+  const release = () => { picked = -1; };
+  for (const type of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(type, release, { passive: true });
+  links.forEach((link, i) => link.addEventListener('click', () => { picked = i; update(); }));
+  addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+  update();
+</script>
